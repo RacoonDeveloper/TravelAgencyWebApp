@@ -1,0 +1,56 @@
+﻿@page "/"
+@inject VacationClients client
+ 
+<PageTitle>Home</PageTitle>
+
+<div class="row">
+    <h1 class="text-center text-primary">Vacations</h1>
+    @if(vacations is null)
+    {
+        <p class="text-center">Loading ...</p>
+    }
+    else
+    {
+        //Creating card with data
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var vacation in vacations)
+            {
+                <div class="card border-info text-center">
+                    <div class="card-header">
+                        <img src="" class="card-img-top" alt="">
+                        <h5 class="card-country">@vacation.Country?.Name:#@vacation.Id</h5>
+                        <h5 class="card-type">@vacation.Location?.Name</h5>
+                    </div>
+                    <div class="card-body text-start">
+                        <p class="card-text">Type: @vacation.Type?.Name</p>
+                        <p class="card-text">Price: @vacation.Price.ToString("C")</p>
+                        <p class="card-text">Duration: @vacation.Duration.ToString("C")</p>
+                        <p class="card-text">Publish date: @vacation.PublishDate</p>
+                       <div>
+                            <a class="btn btn-info" role="button" href="@VacationUrl(vacation.Id)">Edit data</a>
+                            <button type="button" class="btn-solid rounded-1 theme-primary" data-bs-toggle="dialog" data-bs-target="@GetDeleteVcationId(vacation)" data-bs-backdrop="static">Delete</button>
+                            <DataDelete Vacation="@vacation" />
+                       </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code{
+    private Vacation[]? vacations;
+
+    //Method is called when the components anitialized
+    protected override async Task OnInitializedAsync()
+    {
+        vacations = await client.GetVacationsAsync();
+    }
+
+    private static string VacationUrl(int id) => $"DataEdit/{id}";
+
+    private string GetDeleteVcationId(Vacation vacation)
+    {
+        return $"#{DataDelete.GetVacationId(vacation)}";
+    }
+}

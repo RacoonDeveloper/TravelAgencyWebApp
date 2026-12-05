@@ -1,0 +1,50 @@
+﻿GET https://localhost:7206/vacation
+
+###
+GET https://localhost:7206/vacation/1
+###
+POST https://localhost:7206/vacation
+Content-type:application/json
+{
+  "typeId": 4,
+  "locationId": 1,
+  "countryId": 1,
+  "price": 1800,  
+  "duration": 6,
+  "publishDate": "2026-01-01"
+}
+
+###
+PUT https://localhost:7206/vacation/13
+Content-type:application/json
+{
+  "price": 1850, 
+  "duration": 5
+}
+
+###
+DELETE https://Localhost:7206/vacation/14
+
+###
+GET https://localhost:7206/country
+
+###
+GET https://localhost:7206/country/4
+
+###
+GET https://localhost:7206/country/name/Spain
+
+###
+GET https://localhost:7206/location
+
+###
+GET https://localhost:7206/location/3
+
+###
+GET https://localhost:7206/location/name/Oslo
+
+###
+GET https://localhost:7206/type
+
+###
+GET https://localhost:7206/type/2

@@ -1,0 +1,142 @@
+﻿@page "/dataEdit"
+@page "/dataEdit/{id:int}"
+
+@rendermode InteractiveServer
+
+@inject NavigationManager NavigationManager
+@inject VacationClients VacationClient
+@inject CountryClient CountryClient
+@inject LocationClient LocationClient
+@inject VacationTypeClient VacationTypeClient
+
+<PageTitle>@pageTitle</PageTitle>
+
+<h3>@pageTitle</h3>
+
+@if (vacation is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm Model="@vacation" FormName="dataEdit" OnValidSubmit="HandleSubmitAsync">
+                @*Country selection*@
+                <div class="form-floating mb-3">
+                    <InputSelect id="country" class="form-select" @bind-Value="vacation.CountryId">
+                        <option value="">Select country:</option>  
+                        @foreach(var country in country)
+                        {
+                            <option value="@country.Id">@country.Name</option>
+                        }
+                    </InputSelect>
+                    <label for="country">Country:</label>
+                    <ValidationMessage For="() => vacation.CountryId"></ValidationMessage>
+                </div>
+                @*Locatin selection*@
+                <div class="form-floating mb-3">
+                    <InputSelect id="location" class="form-select" @bind-Value="vacation.LocationId">
+                        <option value="">Select location:</option>
+                        @foreach (var location in locations)
+                        {
+                            <option value="@location.Id">@location.Name</option>
+                        }
+                    </InputSelect>
+                    <label for="country">Location:</label>
+                    <ValidationMessage For="() => vacation.LocationId"></ValidationMessage>
+                </div>
+                @*Type selection*@
+                <div class="form-floating mb-3">
+                    <InputSelect id="type" class="form-select" @bind-Value="vacation.TypeId">
+                        <option value="">Select type:</option>
+                        @foreach (var type in types)
+                        {
+                            <option value="@type.Id">@type.Name</option>
+                        }
+                    </InputSelect>
+                    <label for="type">Type:</label>
+                    <ValidationMessage For="() => vacation.TypeId"></ValidationMessage>
+                </div>
+                @*Price input section*@
+                <div class="form-floating mb-3">
+                    <InputNumber class="form-control" id="price" @bind-Value="vacation.Price" min="400" max="40000"/>
+                    <label for="price">Price:</label>
+                    <ValidationMessage For="() => vacation.Price"></ValidationMessage>
+                </div>
+                @*Duration input section*@
+                <div class="form-floating mb-3">
+                    <InputNumber class="form-control" id="duration" @bind-Value="vacation.Duration" min="1" max="30"/>
+                    <label for="duration">Duration:</label>
+                    <ValidationMessage For="() => vacation.Duration"></ValidationMessage>
+                </div>
+                @*Publish date input section*@
+                <div class="form-floating mb-3">
+                    <InputDate class="form-control" id="duration" @bind-Value="vacation.PublishDate"/>
+                    <label for="date">Publish date:</label>
+                    <ValidationMessage For="() => vacation.PublishDate"></ValidationMessage>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a role="button" class="btn btn-outline-secondary" href="/">Cancel</a>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code{
+    [Parameter]
+    public int? Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Vacation? vacation { get; set; }
+
+    private Country[]? country = Array.Empty<Country>();
+
+    private Location[]? locations = Array.Empty<Location>();
+
+    private VacationType[]? types = Array.Empty<VacationType>();
+
+    private string pageTitle = null!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (vacation is not null)
+        {
+            return;
+        }
+
+        if (Id.HasValue)//edit operation
+        {
+            vacation = await VacationClient.GetVacationByIdAsync(Id.Value);
+            pageTitle = $"DataEddidt: {vacation.Country?.Name}-{vacation.Location?.Name} ID:{vacation.Id}";
+        }
+        else//add operation
+        {
+            vacation = new() {CountryId = 0,LocationId = 0,TypeId = 0,Price = 0, PublishDate = DateOnly.FromDateTime(DateTime.UtcNow) };
+            pageTitle = $"Add New Vacation";
+        }
+    }
+
+    //Method load parameters when components are initialized
+    protected override async Task OnInitializedAsync()
+    {
+        country = await CountryClient.GetCountriesAsync();
+        locations = await LocationClient.GetLocationsAsync();
+        types = await VacationTypeClient.GetVacationTypesAsync();
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        ArgumentNullException.ThrowIfNull(vacation);
+        if (Id is null)
+        {
+            await VacationClient.AddVacationsAsync(vacation);  
+        }
+        else
+        {
+            vacation.Id = Id.Value;
+            await VacationClient.UpdateVacationAsync(vacation);
+        }
+        NavigationManager.NavigateTo("/");
+    }
+}

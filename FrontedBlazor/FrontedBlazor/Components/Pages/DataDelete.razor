@@ -1,0 +1,43 @@
+﻿@inject VacationClients Clients
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+@*Dialog window that pop up after click Delete button*@
+<dialog class="dialog" id="@GetVacationId(Vacation)" aria-labelledby="staticBackdropDialogLabel">
+    <div class="dialog-header">
+        <h1 class="dialog-title text-center" id="staticBackdropDialogLabel">@title</h1>
+    </div>
+    <div class="dialog-body">
+        <p class="text-center">The data will be deleted and cannot be recovered.</p>
+        <p class="text-center">Are you sure you want to continue</p>
+    </div>
+    <div class="dialog-footer">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Close</button>
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" @onclick="@ConfirmDeleteAsync">Delete</button>
+    </div>
+</dialog>
+
+@code {
+    [Parameter]
+    public Vacation? Vacation { get; set; }
+
+    private string title = string.Empty;
+    //Method show what data user is gonna delete
+    protected override void OnParametersSet()
+    {
+        title = $"Delete Vacation: {Vacation?.Country?.Name}-{Vacation?.Location?.Name}:#{Vacation?.Id}";
+    }
+    //Method get id of data that will be deleted from DB
+    public static string GetVacationId(Vacation? vacation)
+    {
+        ArgumentNullException.ThrowIfNull(vacation);
+        return $"deleteVacation-{vacation?.Id}";
+    }
+    //Calling delete method
+    private async Task ConfirmDeleteAsync()
+    {
+        ArgumentNullException.ThrowIfNull(Vacation);
+        await Clients.DeleteVacationAsync(Vacation.Id);
+        NavigationManager.NavigateTo("/");
+    }
+}
